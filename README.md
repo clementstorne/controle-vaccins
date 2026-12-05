@@ -11,7 +11,8 @@ Petite application web qui vérifie si les vaccinations **grippe** et **rhinopne
 - La prochaine échéance est indiquée.
 - Le cheval peut concourir à partir du 8e jour suivant la 2e injection de la primo-vaccination ou une injection de rappel.
 - 1 mois équivaut à 30 jours. Rappel à 1 an : au plus tard à la même date l'année suivante.
-- Les dates sont enregistrées uniquement dans le navigateur (`localStorage`) ; rien n'est envoyé sur un serveur.
+- La page s'ouvre toujours vide : aucune date n'est conservée ni envoyée sur un serveur.
+- Les règles appliquées sont dans l'onglet « Règles appliquées » (`#regles`).
 
 ## Protocoles appliqués
 
