@@ -311,10 +311,12 @@ function evaluate(key, dates, todayIso) {
     if (i < start) {
       row.struck = true; row.state = "struck"; row.verdict = "Non comptée";
       row.label = i <= firstBreak ? label(p0, i) : "Injection";
-      const parts = [];
-      if (i === 0) parts.push(`protocole interrompu : ${failText(clean, { i: firstBreak, c: breakCheck, label: label(p0, firstBreak) })}`);
+      /* Say what was true of this date itself; blame only the injection that broke the protocol. */
+      const parts = [], breakDate = fr(parse(clean[firstBreak]));
+      if (i < firstBreak) parts.push(`${i === 0 ? "date de référence" : "conforme"}, mais le protocole est interrompu le ${breakDate}`);
       else if (i === firstBreak) parts.push(`écart : ${reason}`);
-      if (fails[i]) parts.push(`ne peut pas servir de reprise, car ${failText(clean, fails[i], true)}`);
+      /* Only once a restart is actually needed (from the break on) say why this date could not be the restart. */
+      if (fails[i] && i >= firstBreak) parts.push(`ne peut pas servir de reprise, car ${failText(clean, fails[i], true)}`);
       row.text = parts.join(" ; ");
       return;
     }
