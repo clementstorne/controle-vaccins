@@ -94,6 +94,11 @@ h2 { font: 700 1.5rem/1.15 var(--display); margin: 0 }
 .tl .node.struck .pt { border-color: var(--muted) }
 .tl .node.go .pt { border-color: var(--ok); background: var(--ok) } .tl .node.go b { color: var(--ok) }
 .tl .node.more b { color: var(--muted) }
+.pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px }
+.pick-lb { font-weight: 600 }
+.pick .tg { width: 104px }
+.pick-note { color: var(--muted); font-size: .95rem }
+.common { font-size: 1.3rem; margin-top: 8px }
 .figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px }
 .notes a { color: var(--accent) }
 .notes { margin: 0; padding-left: 18px; color: var(--muted); font-size: .94rem; display: grid; gap: 3px; max-width: 80ch }
@@ -145,18 +150,33 @@ h2 { font: 700 1.5rem/1.15 var(--display); margin: 0 }
   </div>
 
   <section class="rules" id="view-regles" role="tabpanel" aria-labelledby="tab-regles" hidden>
-    <figure class="fig">
-      <h2><span class="chip g">Grippe</span><span class="chip r">Rhino</span> <span>2<sup>e</sup> injection à partir du 01/01/2024</span></h2>
+    <div class="pick" role="radiogroup" aria-label="Vaccin">
+      <span class="pick-lb">Protocoles pour</span>
+      <button type="button" class="tg" data-flag="g" data-pick="grippe" role="radio" aria-pressed="true" aria-checked="true">Grippe</button>
+      <button type="button" class="tg" data-flag="r" data-pick="rhino" role="radio" aria-pressed="false" aria-checked="false">Rhino</button>
+      <span class="pick-note">Le protocole dépend de la date de la 2<sup>e</sup> injection.</span>
+    </div>
+    <figure class="fig" data-disease="grippe">
+      <h2><span class="chip g">Grippe</span> <span>2<sup>e</sup> injection à partir du 01/01/2024</span></h2>
       <ol class="tl"><li class="node "><span class="pt"></span><b>1<sup>re</sup> injection</b></li><li class="link "><span>21 à 60 j</span></li><li class="node key"><span class="pt"></span><b>2<sup>e</sup> injection</b><small>date de primo-vaccination</small></li><li class="link "><span>120 à 180 j</span></li><li class="node "><span class="pt"></span><b>1<sup>er</sup> rappel</b></li><li class="link "><span>1 an max</span></li><li class="node "><span class="pt"></span><b>Rappel annuel</b></li><li class="link open"><span>1 an max</span></li><li class="node more"><span class="pt"></span><b>Rappel annuel</b><small>et ainsi de suite</small></li></ol>
     </figure>
-    <figure class="fig">
+    <figure class="fig" data-disease="grippe">
       <h2><span class="chip g">Grippe</span> <span>2<sup>e</sup> injection du 01/01/2013 au 31/12/2023</span></h2>
       <ol class="tl"><li class="node "><span class="pt"></span><b>1<sup>re</sup> injection</b></li><li class="link "><span>21 à 92 j</span></li><li class="node key"><span class="pt"></span><b>2<sup>e</sup> injection</b><small>date de primo-vaccination</small></li><li class="link "><span>150 à 180 j</span></li><li class="node "><span class="pt"></span><b>1<sup>er</sup> rappel</b><small>5 à 6 mois</small></li><li class="link "><span>1 an max</span></li><li class="node "><span class="pt"></span><b>Rappel annuel</b></li><li class="link open"><span>1 an max</span></li><li class="node more"><span class="pt"></span><b>Rappel annuel</b><small>et ainsi de suite</small></li></ol>
     </figure>
-    <figure class="fig">
-      <h2><span class="chip g">Grippe</span> <span>2<sup>e</sup> injection avant le 01/01/2013</span> <span class="chip r">Rhino</span> <span>avant le 01/01/2024</span></h2>
+    <figure class="fig" data-disease="grippe">
+      <h2><span class="chip g">Grippe</span> <span>2<sup>e</sup> injection avant le 01/01/2013</span></h2>
       <ol class="tl"><li class="node "><span class="pt"></span><b>1<sup>re</sup> injection</b></li><li class="link "><span>21 à 92 j</span></li><li class="node key"><span class="pt"></span><b>2<sup>e</sup> injection</b><small>date de primo-vaccination</small></li><li class="link "><span>1 an max</span></li><li class="node "><span class="pt"></span><b>Rappel annuel</b></li><li class="link open"><span>1 an max</span></li><li class="node more"><span class="pt"></span><b>Rappel annuel</b><small>et ainsi de suite</small></li></ol>
     </figure>
+    <figure class="fig" data-disease="rhino">
+      <h2><span class="chip r">Rhino</span> <span>2<sup>e</sup> injection à partir du 01/01/2024</span></h2>
+      <ol class="tl"><li class="node "><span class="pt"></span><b>1<sup>re</sup> injection</b></li><li class="link "><span>21 à 60 j</span></li><li class="node key"><span class="pt"></span><b>2<sup>e</sup> injection</b><small>date de primo-vaccination</small></li><li class="link "><span>120 à 180 j</span></li><li class="node "><span class="pt"></span><b>1<sup>er</sup> rappel</b></li><li class="link "><span>1 an max</span></li><li class="node "><span class="pt"></span><b>Rappel annuel</b></li><li class="link open"><span>1 an max</span></li><li class="node more"><span class="pt"></span><b>Rappel annuel</b><small>et ainsi de suite</small></li></ol>
+    </figure>
+    <figure class="fig" data-disease="rhino">
+      <h2><span class="chip r">Rhino</span> <span>2<sup>e</sup> injection avant le 01/01/2024</span></h2>
+      <ol class="tl"><li class="node "><span class="pt"></span><b>1<sup>re</sup> injection</b></li><li class="link "><span>21 à 92 j</span></li><li class="node key"><span class="pt"></span><b>2<sup>e</sup> injection</b><small>date de primo-vaccination</small></li><li class="link "><span>1 an max</span></li><li class="node "><span class="pt"></span><b>Rappel annuel</b></li><li class="link open"><span>1 an max</span></li><li class="node more"><span class="pt"></span><b>Rappel annuel</b><small>et ainsi de suite</small></li></ol>
+    </figure>
+    <h2 class="common">Règles communes aux deux vaccins</h2>
     <div class="figs">
       <figure class="fig">
         <h2>Délai avant de concourir</h2>
@@ -477,6 +497,14 @@ function showTab() {
   document.getElementById("clear").hidden = rules;
 }
 window.addEventListener("hashchange", showTab);
+
+/* Rules tab: show the protocols of one vaccine at a time. */
+function pick(d) {
+  document.querySelectorAll("[data-pick]").forEach(b => { const on = b.dataset.pick === d; b.setAttribute("aria-pressed", on); b.setAttribute("aria-checked", on); });
+  document.querySelectorAll("figure[data-disease]").forEach(f => f.hidden = f.dataset.disease !== d);
+}
+document.querySelector(".pick").addEventListener("click", ev => { const b = ev.target.closest("[data-pick]"); if (b) pick(b.dataset.pick); });
+pick("grippe");
 
 showTab(); renderBook(); renderResults();
 if (location.hash !== "#regles") document.querySelector("#book input")?.focus();
