@@ -11,7 +11,9 @@ Petite application web qui vérifie si les vaccinations **grippe** et **rhinopne
 - La prochaine échéance est indiquée.
 - En haut de la page, un verdict d'ensemble : carnet en règle, pas encore autorisé à concourir (délai de 7 jours), défaut de vaccination ou absence de vaccination, avec le détail par vaccin.
 - Le cheval peut concourir à partir du 8e jour suivant la 2e injection de la primo-vaccination ou une injection de rappel.
-- 1 mois équivaut à 30 jours. Rappel à 1 an : au plus tard à la même date l'année suivante.
+- « 5 à 6 mois » se compte en mois du calendrier. Rappel à 1 an : au plus tard à la même date l'année suivante.
+- Date du contrôle modifiable (aujourd'hui par défaut), pour vérifier un carnet à la date où il a été présenté.
+- Option pour un carnet qui commence par une attestation du vétérinaire (duplicata) : la première date compte comme un rappel d'un protocole en règle.
 - La page s'ouvre toujours vide : aucune date n'est conservée ni envoyée sur un serveur.
 - Les règles appliquées sont dans l'onglet « Règles appliquées » (`#regles`), sous forme de frises, avec un choix Grippe ou Rhino.
 
@@ -20,7 +22,7 @@ Petite application web qui vérifie si les vaccinations **grippe** et **rhinopne
 | Date de primo-vaccination (2e injection) | 1re → 2e injection | 2e injection → premier rappel | Entre chaque rappel |
 |---|---|---|---|
 | Grippe, avant le 01/01/2013 | 21 à 92 jours | 1 an maximum | 1 an maximum |
-| Grippe, du 01/01/2013 au 31/12/2023 | 21 à 92 jours | 5 à 6 mois (150 à 180 jours) | 1 an maximum |
+| Grippe, du 01/01/2013 au 31/12/2023 | 21 à 92 jours | 5 à 6 mois (mois du calendrier) | 1 an maximum |
 | Grippe, à partir du 01/01/2024 | 21 à 60 jours | 120 à 180 jours | 1 an maximum |
 | Rhinopneumonie, avant le 01/01/2024 | 21 à 92 jours | 1 an maximum | 1 an maximum |
 | Rhinopneumonie, à partir du 01/01/2024 | 21 à 60 jours | 120 à 180 jours | 1 an maximum |

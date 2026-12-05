@@ -28,7 +28,11 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.45 
 header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px 24px }
 h1 { font: 700 2.1rem/1.1 var(--display); margin: 0; text-wrap: balance }
 .sub { margin: 4px 0 0; color: var(--muted) }
-.today { color: var(--muted); font-variant-numeric: tabular-nums }
+.today { color: var(--muted); font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 8px; font-weight: 600 }
+.today input { font: 500 1rem var(--body); font-variant-numeric: tabular-nums; color: var(--ink); background: var(--sheet); border: 1px solid var(--line); border-radius: 4px; padding: 5px 8px; width: 8.5em }
+.today input.bad { border-color: var(--ko) }
+.attest { display: flex; gap: 8px; align-items: start; font-size: .95rem; color: var(--muted); padding-top: 10px; border-top: 1px solid var(--line); cursor: pointer }
+.attest input { margin-top: 3px; accent-color: var(--accent); width: 16px; height: 16px; flex: none }
 .bar { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 16px; border-bottom: 1px solid var(--line) }
 .tabs { display: flex; gap: 4px; min-width: 0 }
 .tabs a { padding: 8px 14px; color: var(--muted); font-weight: 600; text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -1px }
@@ -132,7 +136,9 @@ h2 { font: 700 1.5rem/1.15 var(--display); margin: 0 }
       <h1>Contrôle des vaccins du cheval</h1>
       <p class="sub">Recopier les dates du carnet et cocher les vaccins faits ce jour-là : les deux protocoles se vérifient en même temps.</p>
     </div>
-    <div class="today" id="today"></div>
+    <label class="today" for="control">Date du contrôle
+      <input type="text" id="control" inputmode="numeric" autocomplete="off" placeholder="jj/mm/aaaa">
+    </label>
   </header>
 
   <div class="bar">
@@ -151,6 +157,8 @@ h2 { font: 700 1.5rem/1.15 var(--display); margin: 0 }
         <p class="tip">Taper <b>100124</b> pour le 10/01/2024. La touche Entrée passe à la ligne suivante.</p>
       </div>
       <div class="book" id="book"></div>
+      <label class="attest" for="attested"><input type="checkbox" id="attested">
+        <span>Le carnet commence par une attestation du vétérinaire (duplicata) : la première date de chaque vaccin est un rappel d'un protocole déjà en règle.</span></label>
     </section>
     <div class="results">
       <section class="card" id="card-grippe"></section>
@@ -171,7 +179,7 @@ h2 { font: 700 1.5rem/1.15 var(--display); margin: 0 }
     </figure>
     <figure class="fig" data-disease="grippe">
       <h2><span class="chip g">Grippe</span> <span>2<sup>e</sup> injection du 01/01/2013 au 31/12/2023</span></h2>
-      <ol class="tl"><li class="node "><span class="pt"></span><b>1<sup>re</sup> injection</b></li><li class="link "><span>21 à 92 j</span></li><li class="node key"><span class="pt"></span><b>2<sup>e</sup> injection</b><small>date de primo-vaccination</small></li><li class="link "><span>150 à 180 j</span></li><li class="node "><span class="pt"></span><b>1<sup>er</sup> rappel</b><small>5 à 6 mois</small></li><li class="link "><span>1 an max</span></li><li class="node "><span class="pt"></span><b>Rappel annuel</b></li><li class="link open"><span>1 an max</span></li><li class="node more"><span class="pt"></span><b>Rappel annuel</b><small>et ainsi de suite</small></li></ol>
+      <ol class="tl"><li class="node "><span class="pt"></span><b>1<sup>re</sup> injection</b></li><li class="link "><span>21 à 92 j</span></li><li class="node key"><span class="pt"></span><b>2<sup>e</sup> injection</b><small>date de primo-vaccination</small></li><li class="link "><span>5 à 6 mois</span></li><li class="node "><span class="pt"></span><b>1<sup>er</sup> rappel</b><small>en mois du calendrier</small></li><li class="link "><span>1 an max</span></li><li class="node "><span class="pt"></span><b>Rappel annuel</b></li><li class="link open"><span>1 an max</span></li><li class="node more"><span class="pt"></span><b>Rappel annuel</b><small>et ainsi de suite</small></li></ol>
     </figure>
     <figure class="fig" data-disease="grippe">
       <h2><span class="chip g">Grippe</span> <span>2<sup>e</sup> injection avant le 01/01/2013</span></h2>
@@ -205,7 +213,8 @@ h2 { font: 700 1.5rem/1.15 var(--display); margin: 0 }
     </figure>
     <ul class="notes">
       <li>Le protocole dépend de la date de primo-vaccination, c'est-à-dire de la 2<sup>e</sup> injection.</li>
-      <li>Les bornes sont incluses. 1 mois équivaut à 30 jours.</li>
+      <li>Les bornes sont incluses. « 5 à 6 mois » se compte en mois du calendrier : pour une 2<sup>e</sup> injection le 03/03, le 1<sup>er</sup> rappel se fait du 03/08 au 03/09.</li>
+      <li>Duplicata : quand le vétérinaire atteste que le protocole est en règle jusqu'à une date, cocher l'option sous le carnet. La première date compte alors comme un rappel, et la suite suit le rappel annuel.</li>
       <li>Source : <a href="https://www.ffe.com/media/13278/download">Règlement des compétitions FFE, dispositions générales</a> (version juillet 2026), articles 1.6-3 et 1.8.B.3. Cet outil est une aide : le règlement fait foi.</li>
     </ul>
   </section>
@@ -231,7 +240,10 @@ const DAYS = (min, max) => ({ kind: "days", min, max, text: `${min} à ${max} jo
 const YEAR = { kind: "year", text: "1 an maximum" };
 
 const P_OLD = { steps: [DAYS(21, 92)], first: "Rappel annuel" };
-const P_MID = { steps: [DAYS(21, 92), { ...DAYS(150, 180), text: "5 à 6 mois (150 à 180 jours)" }], first: "Premier rappel" };
+const MONTHS = (min, max) => ({ kind: "months", min, max, text: `${min} à ${max} mois` });
+const P_MID = { steps: [DAYS(21, 92), MONTHS(5, 6)], first: "Premier rappel" };
+/* Carnet that opens on a vet's attestation (duplicata): the first date is a rappel of a protocol in order. */
+const P_ATTEST = { steps: [], first: "Rappel annuel", attested: true, name: "historique attesté en règle par le vétérinaire" };
 const P_NEW = { steps: [DAYS(21, 60), DAYS(120, 180)], first: "Premier rappel" };
 const DISEASES = {
   grippe: { name: "Grippe", pick: s => s < "2013-01-01" ? { ...P_OLD, name: "primo-vaccination (2e injection) avant le 01/01/2013" }
@@ -247,12 +259,15 @@ const ruleFor = (p, i) => {
   return r.kind === "year" ? { ...r, text: "1 an maximum (au plus tard à la même date l'année suivante)" } : r;
 };
 function windowOf(prev, r) {
-  return r.kind === "days" ? [addDays(prev, r.min), addDays(prev, r.max)] : [addDays(prev, 1), addMonths(prev, 12)];
+  if (r.kind === "days") return [addDays(prev, r.min), addDays(prev, r.max)];
+  if (r.kind === "months") return [addMonths(prev, r.min), addMonths(prev, r.max)];
+  return [addDays(prev, 1), addMonths(prev, 12)];
 }
 /* Protocol of a primo-vaccination starting at index j: chosen by the date of its 2nd injection
    (date de primo-vaccination). Without a 2nd injection yet, the earliest possible one stands in. */
 const protocolAt = (key, clean, j) => DISEASES[key].pick(clean[j + 1] || iso(addDays(parse(clean[j]), 21)));
 function label(p, i) {
+  if (p && p.attested) return i === 0 ? "Rappel (historique attesté)" : "Rappel annuel";
   if (i === 0) return "Première injection";
   if (i === 1) return "Deuxième injection";
   if (!p) return "Rappel";
@@ -285,12 +300,12 @@ function findRestart(key, clean, lastFilled, fails) {
 /* "la deuxième injection du 10/03/2025 serait trop tard de 12 j (52 j après…)" */
 const lower = t => t.charAt(0).toLowerCase() + t.slice(1);
 const failText = (clean, f, cond) => `${/^(Première|Deuxième)/.test(f.label) ? "la" : "le"} ${lower(f.label)} du ${fr(parse(clean[f.i]))} ${cond ? "serait" : "est"} ${lower(f.c.verdict)}, ${f.c.text}`;
-function evaluate(key, dates, todayIso) {
+function evaluate(key, dates, todayIso, attested = false) {
   const today = parse(todayIso), out = { rows: [], protocol: null, next: null, start: 0, restartDate: null };
   const clean = dates.map(s => valid(s) ? s : "");
   const lastFilled = clean.reduce((a, s, i) => s ? i : a, -1);
   const gaps = clean.slice(0, Math.max(lastFilled, 0)).some(s => !s);
-  const p0 = clean[0] ? protocolAt(key, clean, 0) : null;
+  const p0 = clean[0] ? (attested ? P_ATTEST : protocolAt(key, clean, 0)) : null;
   let firstBreak = -1, fatal = false;
   if (!gaps) for (let i = 1; i <= lastFilled; i++) {
     const c = stepCheck(clean, p0, 0, i);
@@ -299,7 +314,8 @@ function evaluate(key, dates, todayIso) {
   }
   const fails = {};
   const start = firstBreak > 0 && !fatal ? findRestart(key, clean, lastFilled, fails) : 0;
-  const p = clean[start] ? protocolAt(key, clean, start) : null;
+  const p = clean[start] ? (start === 0 ? p0 : protocolAt(key, clean, start)) : null;
+  const established = attested && start === 0 && lastFilled >= 0;   // counts as a primo already done
   out.protocol = p; out.start = start;
   if (start) out.restartDate = fr(parse(clean[start]));
   const breakCheck = firstBreak > 0 && start ? stepCheck(clean, p0, 0, firstBreak) : null;
@@ -327,6 +343,7 @@ function evaluate(key, dates, todayIso) {
     }
     if (i === start) {
       if (start) { row.state = "re"; row.verdict = "Reprise du protocole"; row.text = [firstBreak === start ? reason : "", start < lastFilled ? "toute la suite est conforme à partir de cette injection" : "elle compte comme nouvelle première injection"].filter(Boolean).join(" ; "); }
+      else if (established) { row.state = "ok"; row.verdict = "Historique attesté"; row.text = "protocole déclaré en règle jusqu'à cette date par le vétérinaire"; }
       else { row.state = "ok"; row.verdict = "Date de référence"; }
       return;
     }
@@ -339,19 +356,20 @@ function evaluate(key, dates, todayIso) {
     const n = lastFilled + 1 - start, prev = parse(clean[lastFilled]), r = ruleFor(p, n), [min, max] = windowOf(prev, r);
     out.next = { label: label(p, n), min, max, rule: r, overdue: today > max ? diff(max, today) : 0, left: diff(today, max) };
     const from = addDays(prev, 8);
-    if (today < from && lastFilled > start) out.wait = { last: prev, from, left: diff(today, from) };
+    if (today < from && (lastFilled > start || established)) out.wait = { last: prev, from, left: diff(today, from) };
   }
   if (lastFilled < 0) out.status = ["none", "À compléter"];
   else if (bad) out.status = ["ko", "Non conforme"];
   else if (gaps) out.status = ["warn", "À compléter"];
   else if (out.next.overdue) out.status = ["ko", "Échéance dépassée"];
-  else if (lastFilled === start) out.status = ["warn", start ? "Reprise en cours" : "Primo-vaccination incomplète"];
+  else if (lastFilled === start && !established) out.status = ["warn", start ? "Reprise en cours" : "Primo-vaccination incomplète"];
   else if (out.wait) out.status = ["warn", "Délai de 7 jours"];
   else if (out.next.left <= 30) out.status = ["warn", "Échéance proche"];
   else out.status = ["ok", start ? "Conforme après reprise" : "Conforme"];
   out.count = lastFilled >= 0 ? lastFilled - start + 1 : 0;
   /* A correct primo-vaccination (two injections in the right interval) existed at some point. */
-  out.hadPrimo = out.count >= 2 || firstBreak >= 2 || Object.entries(fails).some(([j, f]) => f.i > +j + 1);
+  out.primoDone = out.count >= 2 || established;
+  out.hadPrimo = out.primoDone || firstBreak >= 2 || Object.entries(fails).some(([j, f]) => f.i > +j + 1);
   out.broken = gaps || fatal || bad > 0;
   out.standing = standing(out);
   return out;
@@ -361,7 +379,7 @@ function standing(ev) {
   const n = ev.next;
   if (!ev.count) return { kind: "absence", why: "aucune injection saisie" };
   if (ev.broken) return { kind: "check", why: "une date est incohérente ou manquante" };
-  if (ev.count >= 2 && !n.overdue) {
+  if (ev.primoDone && !n.overdue) {
     if (ev.wait) return { kind: "wait", why: `dernière injection le ${fr(ev.wait.last)}, autorisé à concourir à partir du ${fr(ev.wait.from)}`, from: ev.wait.from };
     return { kind: "ok", why: `${lower(n.label)} ${n.rule.kind === "year" ? "au plus tard le " + fr(n.max) : `entre le ${fr(n.min)} et le ${fr(n.max)}`}` };
   }
@@ -384,8 +402,17 @@ function readDate(txt) {
 }
 
 const now = new Date();
-const TODAY = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-document.getElementById("today").textContent = `Aujourd'hui : ${fr(parse(TODAY))}`;
+let TODAY = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+const controlInput = document.getElementById("control");
+controlInput.value = fr(parse(TODAY));
+controlInput.addEventListener("input", () => {
+  const d = readDate(controlInput.value);
+  controlInput.classList.toggle("bad", !d && controlInput.value.trim().length >= 6);
+  if (d) { TODAY = d; renderResults(); }
+});
+controlInput.addEventListener("change", () => { const d = readDate(controlInput.value); if (d) controlInput.value = fr(parse(d)); });
+let attested = false;
+document.getElementById("attested").addEventListener("change", ev => { attested = ev.target.checked; renderResults(); });
 
 /* The page always opens empty: nothing is kept between visits. */
 try { localStorage.removeItem("controle-vaccins-v1"); localStorage.removeItem("controle-vaccins-v2"); } catch (e) {}
@@ -509,7 +536,7 @@ function renderStanding(g, rh, any) {
 function renderCard(key, flag) {
   const dates = [...new Set(entries.filter(e => e[flag]).map(e => readDate(e.t)).filter(Boolean))].sort();
   const dup = entries.filter(e => e[flag]).map(e => readDate(e.t)).filter(Boolean).length - dates.length;
-  const ev = evaluate(key, dates, TODAY);
+  const ev = evaluate(key, dates, TODAY, attested);
   const card = document.getElementById("card-" + key);
   const esc = t => String(t).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
   const proto = ev.protocol ? `Protocole : ${ev.protocol.name}${ev.restartDate ? `, repris le ${ev.restartDate}` : ""}` : "Aucune injection cochée";
@@ -536,7 +563,7 @@ let armed = false;
 clearBtn.addEventListener("click", () => {
   if (!armed && entries.some(e => e.t.trim())) { armed = true; clearBtn.textContent = "Confirmer l'effacement"; return; }
   armed = false; clearBtn.textContent = "Effacer les dates";
-  entries = []; save(); renderBook(); renderResults();
+  entries = []; attested = false; document.getElementById("attested").checked = false; save(); renderBook(); renderResults();
   document.querySelector("#book input")?.focus();
 });
 clearBtn.addEventListener("blur", () => { armed = false; clearBtn.textContent = "Effacer les dates"; });
