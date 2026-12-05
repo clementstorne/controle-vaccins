@@ -371,6 +371,7 @@ function evaluate(key, dates, todayIso, attested = false) {
   out.primoDone = out.count >= 2 || established;
   out.hadPrimo = out.primoDone || firstBreak >= 2 || Object.entries(fails).some(([j, f]) => f.i > +j + 1);
   out.broken = gaps || fatal || bad > 0;
+  if (firstBreak > 0 && start) out.breakInfo = { label: label(p0, firstBreak), date: fr(parse(clean[firstBreak])), check: stepCheck(clean, p0, 0, firstBreak) };
   out.standing = standing(out);
   return out;
 }
@@ -384,7 +385,13 @@ function standing(ev) {
     return { kind: "ok", why: `${lower(n.label)} ${n.rule.kind === "year" ? "au plus tard le " + fr(n.max) : `entre le ${fr(n.min)} et le ${fr(n.max)}`}` };
   }
   const late = n && n.overdue ? `${lower(n.label)} en retard, limite dépassée le ${fr(n.max)}` : "";
-  if (ev.hadPrimo) return { kind: "defaut", why: late || "rappel manquant, nouvelle primo-vaccination incomplète" };
+  if (ev.hadPrimo) {
+    /* The primo was done (two first injections): anything missing afterwards is a défaut. */
+    if (ev.primoDone) return { kind: "defaut", why: late };
+    const b = ev.breakInfo;
+    const what = b ? `${lower(b.label)} du ${b.date} hors délai (${lower(b.check.verdict)}), pas de nouvelle primo-vaccination complète depuis` : "pas de nouvelle primo-vaccination complète";
+    return { kind: "defaut", why: what };
+  }
   return { kind: "absence", why: ev.count === 1 ? (late ? `primo-vaccination incorrecte : ${late}` : "primo-vaccination incomplète, une seule injection") : late };
 }
 /*LOGIC-END*/
