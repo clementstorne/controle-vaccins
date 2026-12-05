@@ -13,7 +13,7 @@ Petite application web qui vérifie si les vaccinations **grippe** et **rhinopne
 - Le cheval peut concourir à partir du 8e jour suivant la 2e injection de la primo-vaccination ou une injection de rappel.
 - « 5 à 6 mois » se compte en mois du calendrier. Rappel à 1 an : au plus tard à la même date l'année suivante.
 - Date du contrôle modifiable (aujourd'hui par défaut), pour vérifier un carnet à la date où il a été présenté.
-- Option pour un carnet qui commence par une attestation du vétérinaire (duplicata) : la première date compte comme un rappel d'un protocole en règle.
+- Option pour un carnet qui commence par une attestation du vétérinaire (duplicata) : la première date compte comme un rappel d'un protocole en règle. Une attestation non reportée sur le document d'identification équivaut à un défaut de vaccination.
 - Lecture de photos du carnet : uniquement dans la version artefact Claude (le bouton n'apparaît pas sur GitHub Pages). Les dates lues remplissent le carnet ; celles dont la lecture est incertaine sont signalées en orange.
 - La page s'ouvre toujours vide : aucune date n'est conservée ni envoyée sur un serveur.
 - Les règles appliquées sont dans l'onglet « Règles appliquées » (`#regles`), sous forme de frises, avec un choix Grippe ou Rhino.

@@ -32,6 +32,7 @@ h1 { font: 700 2.1rem/1.1 var(--display); margin: 0; text-wrap: balance }
 .today input { font: 500 1rem var(--body); font-variant-numeric: tabular-nums; color: var(--ink); background: var(--sheet); border: 1px solid var(--line); border-radius: 4px; padding: 5px 8px; width: 8.5em }
 .today input.bad { border-color: var(--ko) }
 .attest { display: flex; gap: 8px; align-items: start; font-size: .95rem; color: var(--muted); padding-top: 10px; border-top: 1px solid var(--line); cursor: pointer }
+.attest.sub { border-top: 0; padding-top: 0; padding-left: 24px }
 .attest input { margin-top: 3px; accent-color: var(--accent); width: 16px; height: 16px; flex: none }
 .bar { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 16px; border-bottom: 1px solid var(--line) }
 .tabs { display: flex; gap: 4px; min-width: 0 }
@@ -182,6 +183,8 @@ h2 { font: 700 1.5rem/1.15 var(--display); margin: 0 }
       <div class="book" id="book"></div>
       <label class="attest" for="attested"><input type="checkbox" id="attested">
         <span>Le carnet commence par une attestation du vétérinaire (duplicata) : la première date de chaque vaccin est un rappel d'un protocole déjà en règle.</span></label>
+      <label class="attest sub" for="attest-loose" hidden><input type="checkbox" id="attest-loose">
+        <span>L'attestation est sur un papier à part, non reportée sur le document d'identification : cela équivaut à un défaut de vaccination.</span></label>
     </section>
     <div class="results">
       <section class="card" id="card-grippe"></section>
@@ -237,7 +240,7 @@ h2 { font: 700 1.5rem/1.15 var(--display); margin: 0 }
     <ul class="notes">
       <li>Le protocole dépend de la date de primo-vaccination, c'est-à-dire de la 2<sup>e</sup> injection.</li>
       <li>Les bornes sont incluses. « 5 à 6 mois » se compte en mois du calendrier : pour une 2<sup>e</sup> injection le 03/03, le 1<sup>er</sup> rappel se fait du 03/08 au 03/09.</li>
-      <li>Duplicata : quand le vétérinaire atteste que le protocole est en règle jusqu'à une date, cocher l'option sous le carnet. La première date compte alors comme un rappel, et la suite suit le rappel annuel.</li>
+      <li>Duplicata : quand le vétérinaire atteste dans le document d'identification que le protocole est en règle jusqu'à une date, cocher l'option sous le carnet. La première date compte alors comme un rappel, et la suite suit le rappel annuel. Une attestation non reportée sur le document d'identification équivaut à un défaut de vaccination.</li>
       <li>Source : <a href="https://www.ffe.com/media/13278/download">Règlement des compétitions FFE, dispositions générales</a> (version juillet 2026), articles 1.6-3 et 1.8.B.3. Cet outil est une aide : le règlement fait foi.</li>
     </ul>
   </section>
@@ -442,7 +445,16 @@ controlInput.addEventListener("input", () => {
 });
 controlInput.addEventListener("change", () => { const d = readDate(controlInput.value); if (d) controlInput.value = fr(parse(d)); });
 let attested = false;
-document.getElementById("attested").addEventListener("change", ev => { attested = ev.target.checked; renderResults(); });
+let attestLoose = false;
+const looseBox = document.querySelector(".attest.sub");
+function syncAttest() {
+  document.getElementById("attested").checked = attested;
+  looseBox.hidden = !attested;
+  if (!attested) attestLoose = false;
+  document.getElementById("attest-loose").checked = attestLoose;
+}
+document.getElementById("attested").addEventListener("change", ev => { attested = ev.target.checked; syncAttest(); renderResults(); });
+document.getElementById("attest-loose").addEventListener("change", ev => { attestLoose = ev.target.checked; renderResults(); });
 
 /* The page always opens empty: nothing is kept between visits. */
 try { localStorage.removeItem("controle-vaccins-v1"); localStorage.removeItem("controle-vaccins-v2"); } catch (e) {}
@@ -544,6 +556,9 @@ book.addEventListener("click", ev => {
 
 function renderResults() {
   const g = renderCard("grippe", "g"), rh = renderCard("rhino", "r");
+  /* FFE: a vet attestation not reported in the identification document equals a défaut de vaccination. */
+  if (attested && attestLoose) for (const ev of [g, rh])
+    if (ev.standing.kind === "ok" || ev.standing.kind === "wait") ev.standing = { kind: "defaut", why: "attestation vétérinaire non reportée sur le document d'identification" };
   renderStanding(g.standing, rh.standing, entries.some(e => readDate(e.t)));
 }
 const KINDS = {
@@ -596,7 +611,7 @@ let armed = false;
 clearBtn.addEventListener("click", () => {
   if (!armed && entries.some(e => e.t.trim())) { armed = true; clearBtn.textContent = "Confirmer l'effacement"; return; }
   armed = false; clearBtn.textContent = "Effacer les dates";
-  entries = []; attested = false; document.getElementById("attested").checked = false; save(); renderBook(); renderResults();
+  entries = []; attested = false; syncAttest(); save(); renderBook(); renderResults();
   document.querySelector("#book input")?.focus();
 });
 clearBtn.addEventListener("blur", () => { armed = false; clearBtn.textContent = "Effacer les dates"; });
@@ -661,8 +676,7 @@ const PHOTO_ERRORS = {
   photoStop.addEventListener("click", () => photoCtl && photoCtl.abort());
   photoUndo.addEventListener("click", () => {
     if (!beforePhoto) return;
-    entries = beforePhoto.entries; attested = beforePhoto.attested;
-    document.getElementById("attested").checked = attested;
+    entries = beforePhoto.entries; attested = beforePhoto.attested; attestLoose = beforePhoto.attestLoose; syncAttest();
     beforePhoto = null; photoUndo.hidden = true; photoNotes.hidden = true;
     photoStatus.className = "photo-status"; photoStatus.textContent = "Dates d'avant la lecture rétablies.";
     renderBook(); renderResults();
@@ -703,10 +717,10 @@ function applyPhoto(res) {
     photoStatus.textContent = "Aucune date de vaccination grippe ou rhino trouvée sur la photo.";
     return;
   }
-  beforePhoto = { entries, attested };
+  beforePhoto = { entries, attested, attestLoose };
   entries = found.map(([d, v]) => line(fr(parse(d)), v.g, v.r, v.notes.join(" ; ")));
   const att = res.attestation && res.attestation.presente === true;
-  attested = att; document.getElementById("attested").checked = att;
+  attested = att; attestLoose = false; syncAttest();   // seen on the photo, so it is in the document
   const notes = [];
   if (att) notes.push("Attestation du vétérinaire trouvée" + (valid(String(res.attestation.jusqua || "")) ? ` (protocole en règle jusqu'au ${fr(parse(String(res.attestation.jusqua)))})` : "") + (res.attestation.texte ? ` : « ${String(res.attestation.texte).slice(0, 300)} »` : "") + ". La case « attestation » est cochée.");
   for (const m of Array.isArray(res.remarques) ? res.remarques : []) if (m && String(m).trim()) notes.push(String(m).slice(0, 300));
