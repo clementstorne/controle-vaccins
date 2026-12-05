@@ -326,7 +326,7 @@ function evaluate(key, dates, todayIso) {
       return;
     }
     if (i === start) {
-      if (start) { row.state = "re"; row.verdict = "Reprise du protocole"; row.text = firstBreak === start ? `${reason} ; toute la suite est conforme à partir de cette injection` : "toute la suite est conforme à partir de cette injection"; }
+      if (start) { row.state = "re"; row.verdict = "Reprise du protocole"; row.text = [firstBreak === start ? reason : "", start < lastFilled ? "toute la suite est conforme à partir de cette injection" : "elle compte comme nouvelle première injection"].filter(Boolean).join(" ; "); }
       else { row.state = "ok"; row.verdict = "Date de référence"; }
       return;
     }
