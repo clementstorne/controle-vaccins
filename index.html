@@ -68,6 +68,19 @@ h2 { font: 700 1.5rem/1.15 var(--display); margin: 0 }
 .bk input { font: 500 1.05rem var(--body); font-variant-numeric: tabular-nums; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; width: 100%; min-width: 0 }
 .bk input.bad { border-color: var(--ko); }
 .bk .err { grid-column: 1 / -1; color: var(--ko); font-size: .9rem }
+.bk .doubt { grid-column: 1 / -1; color: var(--warn); font-size: .9rem }
+.bk input.unsure { border-color: var(--warn); background: var(--warn-soft) }
+/* Photo reading */
+.photo { display: grid; gap: 8px; padding: 12px; border: 1px dashed var(--line); border-radius: 6px }
+.photo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px }
+.photo-btn { position: relative; display: inline-flex; align-items: center; gap: 8px; font: 600 .95rem var(--body); color: var(--sheet); background: var(--accent); border: 1px solid var(--accent); border-radius: 5px; padding: 8px 14px; cursor: pointer }
+.photo-btn:hover { background: var(--accent); opacity: .9 }
+.photo-btn:focus-within { outline: 2px solid var(--accent); outline-offset: 2px }
+.photo-btn input { position: absolute; width: 1px; height: 1px; opacity: 0 }
+.photo-status { margin: 0; color: var(--muted); font-size: .95rem }
+.photo-status.ko { color: var(--ko) }
+.photo-notes { margin: 0; padding-left: 18px; color: var(--ink); font-size: .93rem; display: grid; gap: 2px }
+.photo .link { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; font-weight: 600; cursor: pointer }
 .tg { padding: 6px 0; width: 100%; color: var(--muted); border-color: var(--line) }
 .tg[data-flag="g"] { --tag: var(--grippe) } .tg[data-flag="r"] { --tag: var(--rhino) }
 .tg[aria-pressed="true"], .tg[aria-pressed="true"]:hover { background: var(--tag); border-color: var(--tag); color: var(--on-tag) }
@@ -155,6 +168,16 @@ h2 { font: 700 1.5rem/1.15 var(--display); margin: 0 }
       <div>
         <h2 id="book-title">Carnet</h2>
         <p class="tip">Taper <b>100124</b> pour le 10/01/2024. La touche Entrée passe à la ligne suivante.</p>
+      </div>
+      <div class="photo" id="photo" hidden>
+        <div class="photo-row">
+          <label class="photo-btn" for="photo-input">Lire des photos du carnet
+            <input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp" multiple></label>
+          <button type="button" class="link" id="photo-stop" hidden>Arrêter</button>
+          <button type="button" class="link" id="photo-undo" hidden>Revenir aux dates d'avant</button>
+        </div>
+        <p class="photo-status" id="photo-status">Pages de vaccination grippe et rhino, une ou plusieurs photos. Les dates lues remplacent celles du carnet : relisez-les avant de vous fier au verdict.</p>
+        <ul class="photo-notes" id="photo-notes" hidden></ul>
       </div>
       <div class="book" id="book"></div>
       <label class="attest" for="attested"><input type="checkbox" id="attested">
@@ -424,7 +447,7 @@ document.getElementById("attested").addEventListener("change", ev => { attested 
 /* The page always opens empty: nothing is kept between visits. */
 try { localStorage.removeItem("controle-vaccins-v1"); localStorage.removeItem("controle-vaccins-v2"); } catch (e) {}
 let uid = 0;
-const line = (t = "", g = true, r = true) => ({ id: ++uid, t, g, r });
+const line = (t = "", g = true, r = true, note = "") => ({ id: ++uid, t, g, r, note });
 let entries = [];
 const save = () => {};
 /* Keeps exactly one blank line at the end, ready for the next date. */
@@ -440,15 +463,17 @@ function sortEntries() {
 }
 
 const book = document.getElementById("book");
+const escHtml = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 function renderBook(focusId) {
   tidy();
   book.innerHTML = `<div class="bk bk-head"><span>Date d'injection</span><span style="grid-column: 2 / 4">Vaccins faits ce jour</span><span></span></div>` +
     entries.map(e => `<div class="bk" data-id="${e.id}">
-      <input type="text" inputmode="numeric" autocomplete="off" placeholder="jj/mm/aaaa" aria-label="Date d'injection" id="date-${e.id}" value="${e.t.replace(/"/g, "")}">
+      <input type="text" inputmode="numeric" autocomplete="off" placeholder="jj/mm/aaaa" aria-label="Date d'injection" id="date-${e.id}"${e.note ? ' class="unsure"' : ""} value="${escHtml(e.t)}">
       <button type="button" class="tg" data-flag="g" aria-pressed="${e.g}">Grippe</button>
       <button type="button" class="tg" data-flag="r" aria-pressed="${e.r}">Rhino</button>
       ${e.t.trim() ? `<button type="button" class="del" aria-label="Retirer cette date" title="Retirer cette date">×</button>` : "<span></span>"}
       <span class="err" hidden>Date non reconnue : écrire par exemple 10/01/2024 ou 100124.</span>
+      <span class="doubt"${e.note ? "" : " hidden"}>À vérifier sur le carnet : ${escHtml(e.note || "")}</span>
     </div>`).join("");
   entries.forEach(markBad);
   if (focusId) document.getElementById("date-" + focusId)?.focus();
@@ -480,6 +505,7 @@ book.addEventListener("input", ev => {
   }
   e.t = inp.value;
   markBad(e, false);
+  if (e.note) { e.note = ""; const row = inp.closest(".bk"); row.querySelector(".doubt").hidden = true; inp.classList.remove("unsure"); }
   if (e === entries.at(-1) && e.t.trim()) {          // typing in the blank line: open the next one
     entries.push(line());
     renderBookKeepCaret(inp);
@@ -592,6 +618,106 @@ function pick(d) {
 }
 document.querySelector(".pick").addEventListener("click", ev => { const b = ev.target.closest("[data-pick]"); if (b) pick(b.dataset.pick); });
 pick("grippe");
+
+/* ---------- Reading carnet photos with Claude (only where the page runs as a Claude artifact) ---------- */
+const PHOTO_PROMPT = `Tu lis des photos de pages de vaccination d'un document d'identification d'équidé (livret SIRE français ou passeport FEI). But : relever chaque date de vaccination contre la grippe équine et la rhinopneumonie.
+
+Comment lire :
+- Une ligne du tableau = une date d'injection. Plusieurs vignettes sur la même ligne = plusieurs vaccins le même jour.
+- La date est celle écrite à la main dans la colonne « Date », au format jour/mois/année (souvent jj/mm/aa ; une année sur 2 chiffres est en 20xx). Ignore les dates imprimées sur les vignettes (péremption, « Exp », « Pér »).
+- Grippe : vignettes ProteqFlu, ProteqFlu-Te, Equilis Prequenza, Equilis Prequenza Te, Equip F, Equip FT, Calvenza EIV, Duvaxyn IE, ou tout vaccin « influenza ». Rhinopneumonie : Equip EHV 1,4, Equilis Resequin, Pneumequine, Duvaxyn EHV, Calvenza EHV, ou tout vaccin « EHV » / « herpès ». Un vaccin tétanos seul ne compte pas.
+- La colonne « Maladie(s) » confirme : G ou Gr = grippe, Rh = rhinopneumonie, T = tétanos (ex. « TGRh » = les trois).
+- Une date raturée et corrigée, ou une mention comme « je dis trois octobre deux mille vingt-deux », donne la date corrigée : garde celle-ci et explique-le dans "doute".
+- Si le carnet contient une attestation du vétérinaire (« duplicata », « protocole en ordre jusqu'au… »), indique-la dans "attestation".
+- Si un chiffre ou un vaccin n'est pas sûr, donne ta meilleure lecture et explique le doute en quelques mots, en français. Ne devine pas une ligne illisible : mets-la dans "remarques".
+- Une même date sur plusieurs pages (une page grippe, une page autres maladies) ne fait qu'une entrée : fusionne grippe et rhino.
+
+Réponds uniquement avec ce JSON :
+{"entrees":[{"date":"AAAA-MM-JJ","grippe":true,"rhino":false,"doute":""}],"attestation":{"presente":false,"jusqua":null,"texte":""},"remarques":[""]}
+"doute" vaut "" quand la lecture est sûre. "jusqua" est une date AAAA-MM-JJ ou null.`;
+
+const photoBox = document.getElementById("photo"), photoInput = document.getElementById("photo-input");
+const photoStatus = document.getElementById("photo-status"), photoNotes = document.getElementById("photo-notes");
+const photoStop = document.getElementById("photo-stop"), photoUndo = document.getElementById("photo-undo");
+let photoCtl = null, beforePhoto = null;
+const PHOTO_ERRORS = {
+  not_granted: "La lecture de photos n'a pas été autorisée.",
+  sampling_disabled: "Claude n'est pas disponible pour ce compte.",
+  rate_limited: "Limite d'utilisation de Claude atteinte : réessayer plus tard ou saisir les dates à la main.",
+  session_expired: "Session expirée : se reconnecter à Claude.",
+  image_rejected: "Photo refusée : utiliser une photo JPEG ou PNG, moins lourde.",
+  invalid_json: "La lecture n'a pas abouti : réessayer avec une photo plus nette.",
+  refused: "La photo n'a pas pu être lue.",
+  empty_completion: "Aucune date trouvée sur la photo."
+};
+(async () => {
+  if (!window.claude || typeof window.claude.use !== "function") return;   // GitHub Pages and other hosts: keep manual entry only
+  const sample = await window.claude.use("sample").catch(() => null);
+  if (!sample) return;
+  const caps = await sample.limits().catch(() => null);
+  if (!caps || !caps.images) return;
+  photoInput.accept = caps.images.mediaTypes.join(",");
+  photoBox.hidden = false;
+  photoStop.addEventListener("click", () => photoCtl && photoCtl.abort());
+  photoUndo.addEventListener("click", () => {
+    if (!beforePhoto) return;
+    entries = beforePhoto.entries; attested = beforePhoto.attested;
+    document.getElementById("attested").checked = attested;
+    beforePhoto = null; photoUndo.hidden = true; photoNotes.hidden = true;
+    photoStatus.className = "photo-status"; photoStatus.textContent = "Dates d'avant la lecture rétablies.";
+    renderBook(); renderResults();
+  });
+  photoInput.addEventListener("change", async () => {
+    const files = [...photoInput.files].slice(0, caps.images.maxCount);
+    photoInput.value = "";
+    if (!files.length) return;
+    photoCtl = new AbortController();
+    photoStop.hidden = false; photoUndo.hidden = true; photoNotes.hidden = true;
+    photoStatus.className = "photo-status";
+    photoStatus.textContent = `Lecture de ${files.length > 1 ? files.length + " photos" : "la photo"}… Cela prend souvent 20 à 60 secondes.`;
+    try {
+      const res = await sample.json(PHOTO_PROMPT, { images: files, signal: photoCtl.signal });
+      applyPhoto(res);
+    } catch (e) {
+      photoStatus.className = "photo-status" + (e && e.code === "cancelled" ? "" : " ko");
+      photoStatus.textContent = e && e.code === "cancelled" ? "Lecture arrêtée." : (PHOTO_ERRORS[e && e.code] || "La lecture a échoué : réessayer ou saisir les dates à la main.");
+    } finally {
+      photoStop.hidden = true; photoCtl = null;
+    }
+  });
+})();
+function applyPhoto(res) {
+  const list = Array.isArray(res && res.entrees) ? res.entrees : [];
+  const byDate = new Map();
+  for (const x of list) {
+    const d = valid(String(x && x.date || "")) ? String(x.date) : null;
+    if (!d) continue;
+    const cur = byDate.get(d) || { g: false, r: false, notes: [] };
+    cur.g = cur.g || x.grippe === true; cur.r = cur.r || x.rhino === true;
+    if (x.doute) cur.notes.push(String(x.doute).slice(0, 200));
+    byDate.set(d, cur);
+  }
+  const found = [...byDate].filter(([, v]) => v.g || v.r).sort((a, b) => a[0] < b[0] ? -1 : 1);
+  if (!found.length) {
+    photoStatus.className = "photo-status ko";
+    photoStatus.textContent = "Aucune date de vaccination grippe ou rhino trouvée sur la photo.";
+    return;
+  }
+  beforePhoto = { entries, attested };
+  entries = found.map(([d, v]) => line(fr(parse(d)), v.g, v.r, v.notes.join(" ; ")));
+  const att = res.attestation && res.attestation.presente === true;
+  attested = att; document.getElementById("attested").checked = att;
+  const notes = [];
+  if (att) notes.push("Attestation du vétérinaire trouvée" + (valid(String(res.attestation.jusqua || "")) ? ` (protocole en règle jusqu'au ${fr(parse(String(res.attestation.jusqua)))})` : "") + (res.attestation.texte ? ` : « ${String(res.attestation.texte).slice(0, 300)} »` : "") + ". La case « attestation » est cochée.");
+  for (const m of Array.isArray(res.remarques) ? res.remarques : []) if (m && String(m).trim()) notes.push(String(m).slice(0, 300));
+  photoNotes.replaceChildren(...notes.map(t => { const li = document.createElement("li"); li.textContent = t; return li; }));
+  photoNotes.hidden = !notes.length;
+  const doubts = entries.filter(e => e.note).length;
+  photoStatus.className = "photo-status";
+  photoStatus.textContent = `${entries.length} date${entries.length > 1 ? "s" : ""} lue${entries.length > 1 ? "s" : ""}` + (doubts ? `, dont ${doubts} à vérifier (en orange).` : ".") + " Comparez avec le carnet avant de vous fier au verdict.";
+  photoUndo.hidden = false;
+  renderBook(); renderResults();
+}
 
 showTab(); renderBook(); renderResults();
 if (location.hash !== "#regles") document.querySelector("#book input")?.focus();
