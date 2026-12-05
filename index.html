@@ -239,15 +239,23 @@ function stepCheck(clean, p, start, i) {
   return { state: "ok", verdict: "Conforme", text: span };
 }
 /* Earliest injection from which every later injection conforms; 0 when no restart is needed. */
-function findRestart(key, clean, lastFilled) {
+/* Also records, for each injection tried as a restart and rejected, the first step that fails after it. */
+function findRestart(key, clean, lastFilled, fails) {
   for (let j = 1; j <= lastFilled; j++) {
     const p = protocolAt(key, clean, j);
-    let ok = true;
-    for (let i = j + 1; i <= lastFilled && ok; i++) ok = stepCheck(clean, p, j, i).state === "ok";
-    if (ok) return j;
+    let fail = null;
+    for (let i = j + 1; i <= lastFilled && !fail; i++) {
+      const c = stepCheck(clean, p, j, i);
+      if (c.state !== "ok") fail = { i, c, label: label(p, i - j) };
+    }
+    if (!fail) return j;
+    fails[j] = fail;
   }
   return 0;
 }
+/* "la deuxième injection du 10/03/2025 serait trop tard de 12 j (52 j après…)" */
+const lower = t => t.charAt(0).toLowerCase() + t.slice(1);
+const failText = (clean, f, cond) => `${/^(Première|Deuxième)/.test(f.label) ? "la" : "le"} ${lower(f.label)} du ${fr(parse(clean[f.i]))} ${cond ? "serait" : "est"} ${lower(f.c.verdict)}, ${f.c.text}`;
 function evaluate(key, dates, todayIso) {
   const today = parse(todayIso), out = { rows: [], protocol: null, next: null, start: 0, restartDate: null };
   const clean = dates.map(s => valid(s) ? s : "");
@@ -260,7 +268,8 @@ function evaluate(key, dates, todayIso) {
     if (c.fatal) fatal = true;
     if (c.state !== "ok" && firstBreak < 0) firstBreak = i;
   }
-  const start = firstBreak > 0 && !fatal ? findRestart(key, clean, lastFilled) : 0;
+  const fails = {};
+  const start = firstBreak > 0 && !fatal ? findRestart(key, clean, lastFilled, fails) : 0;
   const p = clean[start] ? protocolAt(key, clean, start) : null;
   out.protocol = p; out.start = start;
   if (start) out.restartDate = fr(parse(clean[start]));
@@ -273,7 +282,11 @@ function evaluate(key, dates, todayIso) {
     if (i < start) {
       row.struck = true; row.state = "struck"; row.verdict = "Non comptée";
       row.label = i <= firstBreak ? label(p0, i) : "Injection";
-      if (i === firstBreak) row.text = reason;
+      const parts = [];
+      if (i === 0) parts.push(`protocole interrompu : ${failText(clean, { i: firstBreak, c: breakCheck, label: label(p0, firstBreak) })}`);
+      else if (i === firstBreak) parts.push(`écart : ${reason}`);
+      if (fails[i]) parts.push(`ne peut pas servir de reprise, car ${failText(clean, fails[i], true)}`);
+      row.text = parts.join(" ; ");
       return;
     }
     row.label = i === start && start ? "Première injection (reprise)" : label(p, i - start);
@@ -282,7 +295,7 @@ function evaluate(key, dates, todayIso) {
       return;
     }
     if (i === start) {
-      if (start) { row.state = "re"; row.verdict = "Reprise du protocole"; row.text = firstBreak === start ? reason : "cette injection repart comme première injection"; }
+      if (start) { row.state = "re"; row.verdict = "Reprise du protocole"; row.text = firstBreak === start ? `${reason} ; toute la suite est conforme à partir de cette injection` : "toute la suite est conforme à partir de cette injection"; }
       else { row.state = "ok"; row.verdict = "Date de référence"; }
       return;
     }
