@@ -9,6 +9,7 @@ Petite application web qui vérifie si les vaccinations **grippe** et **rhinopne
 - Chaque intervalle est contrôlé : conforme, trop tôt ou trop tard (avec le nombre de jours d'écart).
 - En cas d'écart, l'application cherche une **reprise du protocole** : la première injection à partir de laquelle toute la suite est conforme compte comme nouvelle première injection, et les injections précédentes sont barrées.
 - La prochaine échéance est indiquée.
+- En haut de la page, un verdict d'ensemble : carnet en règle, pas encore autorisé à concourir (délai de 7 jours), défaut de vaccination ou absence de vaccination, avec le détail par vaccin.
 - Le cheval peut concourir à partir du 8e jour suivant la 2e injection de la primo-vaccination ou une injection de rappel.
 - 1 mois équivaut à 30 jours. Rappel à 1 an : au plus tard à la même date l'année suivante.
 - La page s'ouvre toujours vide : aucune date n'est conservée ni envoyée sur un serveur.

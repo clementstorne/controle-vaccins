@@ -40,6 +40,14 @@ button { font: 600 .95rem var(--body); color: var(--accent); background: transpa
 button:hover { background: var(--accent-soft) }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
 .pages { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px; align-items: start }
+.standing { grid-column: 1 / -1; border-radius: 8px; padding: 16px 18px; display: grid; gap: 6px; border: 1px solid currentColor }
+.standing h2 { font-size: 1.6rem; color: inherit }
+.standing p { margin: 0; color: var(--ink) }
+.standing .who { font-size: .85rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: inherit }
+.standing ul { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 2px; color: var(--ink) }
+.standing li b { font-weight: 700 }
+.standing .club { color: var(--muted); font-size: .95rem }
+.standing.s-none { border-color: var(--line); background: var(--sheet) }
 .results { display: grid; gap: 20px; min-width: 0 }
 .card { background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: grid; gap: 14px; min-width: 0 }
 .head { display: flex; justify-content: space-between; align-items: start; gap: 12px }
@@ -136,6 +144,7 @@ h2 { font: 700 1.5rem/1.15 var(--display); margin: 0 }
   </div>
 
   <div class="pages" id="view-verification" role="tabpanel" aria-labelledby="tab-verification">
+    <section class="standing s-none" id="standing" aria-live="polite"></section>
     <section class="card" aria-labelledby="book-title">
       <div>
         <h2 id="book-title">Carnet</h2>
@@ -338,7 +347,25 @@ function evaluate(key, dates, todayIso) {
   else if (out.wait) out.status = ["warn", "Délai de 7 jours"];
   else if (out.next.left <= 30) out.status = ["warn", "Échéance proche"];
   else out.status = ["ok", start ? "Conforme après reprise" : "Conforme"];
+  out.count = lastFilled >= 0 ? lastFilled - start + 1 : 0;
+  /* A correct primo-vaccination (two injections in the right interval) existed at some point. */
+  out.hadPrimo = out.count >= 2 || firstBreak >= 2 || Object.entries(fails).some(([j, f]) => f.i > +j + 1);
+  out.broken = gaps || fatal || bad > 0;
+  out.standing = standing(out);
   return out;
+}
+/* Situation of the horse today for one vaccine, in the words of the FFE rules. */
+function standing(ev) {
+  const n = ev.next;
+  if (!ev.count) return { kind: "absence", why: "aucune injection saisie" };
+  if (ev.broken) return { kind: "check", why: "une date est incohérente ou manquante" };
+  if (ev.count >= 2 && !n.overdue) {
+    if (ev.wait) return { kind: "wait", why: `dernière injection le ${fr(ev.wait.last)}, autorisé à concourir à partir du ${fr(ev.wait.from)}`, from: ev.wait.from };
+    return { kind: "ok", why: `${lower(n.label)} ${n.rule.kind === "year" ? "au plus tard le " + fr(n.max) : `entre le ${fr(n.min)} et le ${fr(n.max)}`}` };
+  }
+  const late = n && n.overdue ? `${lower(n.label)} en retard, limite dépassée le ${fr(n.max)}` : "";
+  if (ev.hadPrimo) return { kind: "defaut", why: late || "rappel manquant, nouvelle primo-vaccination incomplète" };
+  return { kind: "absence", why: ev.count === 1 ? (late ? `primo-vaccination incorrecte : ${late}` : "primo-vaccination incomplète, une seule injection") : late };
 }
 /*LOGIC-END*/
 
@@ -453,7 +480,30 @@ book.addEventListener("click", ev => {
   else if (b.classList.contains("del")) { entries = entries.filter(x => x !== e); save(); renderBook(); renderResults(); }
 });
 
-function renderResults() { renderCard("grippe", "g"); renderCard("rhino", "r"); }
+function renderResults() {
+  const g = renderCard("grippe", "g"), rh = renderCard("rhino", "r");
+  renderStanding(g.standing, rh.standing, entries.some(e => readDate(e.t)));
+}
+const KINDS = {
+  check: { rank: 5, cls: "warn", title: "Dates à vérifier", text: () => "Corriger le carnet pour obtenir le verdict." },
+  absence: { rank: 4, cls: "ko", title: "Absence de vaccination", text: () => "Le cheval n'est pas autorisé à concourir et doit quitter le site de concours." },
+  defaut: { rank: 3, cls: "ko", title: "Défaut de vaccination", text: () => "Le cheval ne peut concourir que sur le concours où le contrôle a lieu. Il est ensuite bloqué jusqu'à ce qu'une vaccination conforme soit justifiée auprès de la FFE." },
+  wait: { rank: 2, cls: "warn", title: "Pas encore autorisé à concourir", text: st => `Délai de 7 jours après la dernière injection : le cheval pourra concourir à partir du ${fr(st.from)}.` },
+  ok: { rank: 1, cls: "ok", title: "Carnet en règle", text: () => "Le cheval peut concourir." }
+};
+const KIND_WORD = { check: "dates à vérifier", absence: "absence de vaccination", defaut: "défaut de vaccination", wait: "délai de 7 jours", ok: "en règle" };
+function renderStanding(g, rh, any) {
+  const box = document.getElementById("standing");
+  if (!any) { box.className = "standing s-none"; box.innerHTML = `<h2>Carnet à saisir</h2><p>Le verdict s'affiche ici dès la première date.</p>`; return; }
+  const worst = KINDS[g.kind].rank >= KINDS[rh.kind].rank ? g : rh;
+  const st = worst.kind === "wait" ? { ...worst, from: [g, rh].filter(x => x.kind === "wait").map(x => x.from).sort((a, b) => b - a)[0] } : worst;
+  const k = KINDS[st.kind], esc = t => String(t).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const item = (name, x) => `<li><b>${name} :</b> ${KIND_WORD[x.kind]}, ${esc(x.why)}</li>`;
+  let html = `<p class="who">Grippe et rhinopneumonie · Pro, Amateur, Prépa, Enseignants</p><h2>${k.title}</h2><p>${esc(k.text(st))}</p>
+    <ul>${item("Grippe", g)}${item("Rhinopneumonie", rh)}</ul>`;
+  if (g.kind !== st.kind) html += `<p class="club">Club, Poney, Préparatoire (grippe seule) : ${KIND_WORD[g.kind]}.</p>`;
+  box.className = "standing s-" + k.cls; box.innerHTML = html;
+}
 function renderCard(key, flag) {
   const dates = [...new Set(entries.filter(e => e[flag]).map(e => readDate(e.t)).filter(Boolean))].sort();
   const dup = entries.filter(e => e[flag]).map(e => readDate(e.t)).filter(Boolean).length - dates.length;
@@ -476,6 +526,7 @@ function renderCard(key, flag) {
   const w = ev.wait;
   if (w) html += `<p class="next s-warn">${esc(`Dernière injection le ${fr(w.last)} : moins de 7 jours. Cheval en règle à partir du ${fr(w.from)}${w.left > 0 ? ` (dans ${w.left} j)` : ""}.`)}</p>`;
   card.innerHTML = html;
+  return ev;
 }
 
 const clearBtn = document.getElementById("clear");
