@@ -33,28 +33,37 @@ h1 { font: 700 2.1rem/1.1 var(--display); margin: 0; text-wrap: balance }
 button { font: 600 .95rem var(--body); color: var(--accent); background: transparent; border: 1px solid var(--accent); border-radius: 5px; padding: 6px 12px; cursor: pointer }
 button:hover { background: var(--accent-soft) }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
-.pages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start }
+.pages { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px; align-items: start }
+.results { display: grid; gap: 20px; min-width: 0 }
 .card { background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: grid; gap: 14px; min-width: 0 }
 .head { display: flex; justify-content: space-between; align-items: start; gap: 12px }
 .head > div { min-width: 0 }
 h2 { font: 700 1.5rem/1.15 var(--display); margin: 0 }
-.proto { margin: 2px 0 0; color: var(--muted); font-size: .95rem }
+.proto, .tip { margin: 2px 0 0; color: var(--muted); font-size: .95rem }
 .pill { flex: none; font-weight: 700; font-size: .9rem; padding: 4px 10px; border-radius: 4px; white-space: nowrap }
 .s-ok { color: var(--ok); background: var(--ok-soft) } .s-ko { color: var(--ko); background: var(--ko-soft) }
 .s-warn { color: var(--warn); background: var(--warn-soft) } .s-none { color: var(--muted); background: var(--bg) }
-.rows { display: grid; gap: 0 }
-.row { display: grid; grid-template-columns: minmax(0, 1fr) 158px 30px; gap: 4px 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line) }
-.row label { font-weight: 600 }
-.row input { font: 500 1rem var(--body); font-variant-numeric: tabular-nums; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 5px 6px; width: 100%; min-width: 0 }
+/* Carnet : one line per injection date */
+.book { display: grid }
+.bk { display: grid; grid-template-columns: minmax(0, 1fr) 82px 82px 30px; gap: 4px 8px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line) }
+.bk-head { font-size: .85rem; color: var(--muted); font-weight: 600; border-top: 0; padding-top: 0 }
+.bk input { font: 500 1.05rem var(--body); font-variant-numeric: tabular-nums; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; width: 100%; min-width: 0 }
+.bk input.bad { border-color: var(--ko); }
+.bk .err { grid-column: 1 / -1; color: var(--ko); font-size: .9rem }
+.tg { padding: 6px 0; width: 100%; color: var(--muted); border-color: var(--line) }
+.tg[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--sheet) }
+.tg[aria-pressed="true"]:hover { background: var(--accent) }
 .del { padding: 0; width: 28px; height: 28px; border-color: transparent; color: var(--muted); font-size: 1.15rem; line-height: 1 }
+/* Results */
+.rows { display: grid }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line) }
+.row .lb { font-weight: 600 }
+.row .dv { font-weight: 600; font-variant-numeric: tabular-nums }
 .res { grid-column: 1 / -1; font-size: .93rem; color: var(--muted); font-variant-numeric: tabular-nums }
 .res b { font-weight: 700 } .res.ok b { color: var(--ok) } .res.ko b { color: var(--ko) } .res.warn b { color: var(--warn) } .res.re b { color: var(--accent) }
-.dt { position: relative; display: block; min-width: 0 }
-.row.struck label { text-decoration: line-through; color: var(--muted); font-weight: 500 }
-.row.struck input { color: var(--muted) }
-.row.struck .dt::after { content: ""; position: absolute; left: 3px; right: 3px; top: 50%; border-top: 2px solid var(--ko); pointer-events: none }
+.row.struck .lb, .row.struck .dv { text-decoration: line-through; text-decoration-color: var(--ko); text-decoration-thickness: 2px; color: var(--muted); font-weight: 500 }
 .row.restart { box-shadow: inset 3px 0 0 var(--accent); padding-left: 10px }
-.add { justify-self: start }
+.empty { margin: 0; color: var(--muted) }
 .next { padding: 10px 12px; border-radius: 5px; font-variant-numeric: tabular-nums; margin: 0 }
 .rules { background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: grid; gap: 12px; min-width: 0 }
 .rules h2 { font-size: 1.25rem }
@@ -65,8 +74,8 @@ thead th { border-top: 0; font-size: .9rem; color: var(--muted) }
 tbody th { font-weight: 600 }
 .notes a { color: var(--accent) }
 .notes { margin: 0; padding-left: 18px; color: var(--muted); font-size: .94rem; display: grid; gap: 3px; max-width: 80ch }
-@media (max-width: 800px) { .pages { grid-template-columns: minmax(0, 1fr) } h1 { font-size: 1.8rem } }
-@media (max-width: 460px) { .row { grid-template-columns: minmax(0, 1fr) 30px } .row label { grid-column: 1 / -1 } .card { padding: 14px } }
+@media (max-width: 860px) { .pages { grid-template-columns: minmax(0, 1fr) } h1 { font-size: 1.8rem } }
+@media (max-width: 460px) { .bk { grid-template-columns: minmax(0, 1fr) 64px 64px 28px } .card { padding: 14px } }
 </style>
 </head>
 <body>
@@ -74,7 +83,7 @@ tbody th { font-weight: 600 }
   <header>
     <div>
       <h1>Contrôle des vaccins du cheval</h1>
-      <p class="sub">Saisir les dates d'injection : le protocole dépend de la date de primo-vaccination, c'est-à-dire de la 2<sup>e</sup> injection.</p>
+      <p class="sub">Recopier les dates du carnet et cocher les vaccins faits ce jour-là : les deux protocoles se vérifient en même temps.</p>
     </div>
     <div class="today" id="today"></div>
   </header>
@@ -85,8 +94,17 @@ tbody th { font-weight: 600 }
   </div>
 
   <div class="pages">
-    <section class="card" id="card-grippe"></section>
-    <section class="card" id="card-rhino"></section>
+    <section class="card" aria-labelledby="book-title">
+      <div>
+        <h2 id="book-title">Carnet</h2>
+        <p class="tip">Taper <b>100124</b> pour le 10/01/2024. La touche Entrée passe à la ligne suivante.</p>
+      </div>
+      <div class="book" id="book"></div>
+    </section>
+    <div class="results">
+      <section class="card" id="card-grippe"></section>
+      <section class="card" id="card-rhino"></section>
+    </div>
   </div>
 
   <section class="rules">
@@ -239,89 +257,168 @@ function evaluate(key, dates, todayIso) {
 }
 /*LOGIC-END*/
 
-const KEY = "controle-vaccins-v1";
+/* Reads a typed date: 10/01/2024, 10/1/24, 10.01.24, 100124, 10012024. Returns "YYYY-MM-DD" or null. */
+function readDate(txt) {
+  const t = (txt || "").trim();
+  let m = t.match(/^(\d{1,2})\D+(\d{1,2})\D+(\d{2}|\d{4})$/) || t.match(/^(\d{2})(\d{2})(\d{2}|\d{4})$/);
+  if (!m) return null;
+  let [, d, mo, y] = m.map(Number);
+  if (m[3].length === 2) { const cut = new Date().getFullYear() % 100 + 1; y += y <= cut ? 2000 : 1900; }
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d || y < 1950) return null;
+  return iso(dt);
+}
+
+const KEY = "controle-vaccins-v2", OLD_KEY = "controle-vaccins-v1";
 const now = new Date();
 const TODAY = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 document.getElementById("today").textContent = `Aujourd'hui : ${fr(parse(TODAY))}`;
 
-const empty = () => ({ grippe: ["", "", ""], rhino: ["", "", ""] });
-let state = empty();
+let uid = 0;
+const line = (t = "", g = true, r = true) => ({ id: ++uid, t, g, r });
+let entries = [];
 try {
   const saved = JSON.parse(localStorage.getItem(KEY));
-  if (saved && !saved.example && Array.isArray(saved.grippe) && Array.isArray(saved.rhino)) state = saved;
+  if (saved && Array.isArray(saved.entries)) entries = saved.entries.map(e => line(e.t, !!e.g, !!e.r));
+  else {
+    const old = JSON.parse(localStorage.getItem(OLD_KEY));
+    if (old && !old.example && Array.isArray(old.grippe) && Array.isArray(old.rhino)) {
+      const map = new Map();
+      for (const k of ["grippe", "rhino"]) for (const d of old[k]) if (valid(d)) {
+        const e = map.get(d) || { g: false, r: false }; e[k === "grippe" ? "g" : "r"] = true; map.set(d, e);
+      }
+      entries = [...map].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([d, e]) => line(fr(parse(d)), e.g, e.r));
+    }
+  }
 } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
-
-function touched() { save(); }
-
-function build(key) {
-  const card = document.getElementById("card-" + key);
-  card.innerHTML = `<div class="head"><div><h2>${DISEASES[key].name}</h2><p class="proto" id="${key}-proto"></p></div><span class="pill" id="${key}-pill"></span></div>
-    <div class="rows">${state[key].map((v, i) => `<div class="row" id="${key}-row${i}">
-      <label for="${key}-d${i}" id="${key}-l${i}"></label>
-      <span class="dt"><input type="date" id="${key}-d${i}" value="${v}" data-key="${key}" data-i="${i}"></span>
-      ${i >= 2 ? `<button type="button" class="del" data-del="${i}" data-key="${key}" aria-label="Retirer cette ligne" title="Retirer cette ligne">×</button>` : "<span></span>"}
-      <div class="res" id="${key}-r${i}"></div></div>`).join("")}</div>
-    <button type="button" class="add" data-add="${key}">Ajouter une injection</button>
-    <p class="next" id="${key}-next"></p>
-    <p class="next s-warn" id="${key}-wait"></p>`;
-  update(key);
+const save = () => {
+  try { localStorage.setItem(KEY, JSON.stringify({ entries: entries.filter(e => e.t.trim()).map(({ t, g, r }) => ({ t, g, r })) })); } catch (e) {}
+};
+/* Keeps exactly one blank line at the end, ready for the next date. */
+function tidy() {
+  while (entries.length > 1 && !entries.at(-1).t.trim() && !entries.at(-2).t.trim()) entries.pop();
+  if (!entries.length || entries.at(-1).t.trim()) entries.push(line());
 }
-function update(key) {
-  const ev = evaluate(key, state[key], TODAY);
-  document.getElementById(`${key}-proto`).textContent = ev.protocol ? `Protocole : ${ev.protocol.name}${ev.restartDate ? `, repris le ${ev.restartDate}` : ""}` : "Protocole : saisir la première injection";
-  const pill = document.getElementById(`${key}-pill`);
-  pill.className = "pill s-" + ev.status[0]; pill.textContent = ev.status[1];
-  ev.rows.forEach((r, i) => {
-    document.getElementById(`${key}-l${i}`).textContent = r.label;
-    const line = document.getElementById(`${key}-row${i}`);
-    line.classList.toggle("struck", r.struck);
-    line.classList.toggle("restart", r.state === "re");
-    const el = document.getElementById(`${key}-r${i}`);
-    el.className = "res " + r.state; el.textContent = "";
-    if (r.verdict) { const b = document.createElement("b"); b.textContent = r.verdict; el.append(b, r.text ? ` : ${r.text}` : ""); }
-    el.hidden = !r.verdict;
-  });
-  const next = document.getElementById(`${key}-next`), n = ev.next;
-  next.hidden = !n;
+/* Puts readable dates in order; unreadable ones stay where they are typed. */
+function sortEntries() {
+  const ok = entries.filter(e => readDate(e.t)).sort((a, b) => readDate(a.t) < readDate(b.t) ? -1 : 1);
+  let k = 0;
+  entries = entries.map(e => readDate(e.t) ? ok[k++] : e);
+}
+
+const book = document.getElementById("book");
+function renderBook(focusId) {
+  tidy();
+  book.innerHTML = `<div class="bk bk-head"><span>Date d'injection</span><span style="grid-column: 2 / 4">Vaccins faits ce jour</span><span></span></div>` +
+    entries.map(e => `<div class="bk" data-id="${e.id}">
+      <input type="text" inputmode="numeric" autocomplete="off" placeholder="jj/mm/aaaa" aria-label="Date d'injection" id="date-${e.id}" value="${e.t.replace(/"/g, "")}">
+      <button type="button" class="tg" data-flag="g" aria-pressed="${e.g}">Grippe</button>
+      <button type="button" class="tg" data-flag="r" aria-pressed="${e.r}">Rhino</button>
+      ${e.t.trim() ? `<button type="button" class="del" aria-label="Retirer cette date" title="Retirer cette date">×</button>` : "<span></span>"}
+      <span class="err" hidden>Date non reconnue : écrire par exemple 10/01/2024 ou 100124.</span>
+    </div>`).join("");
+  entries.forEach(markBad);
+  if (focusId) document.getElementById("date-" + focusId)?.focus();
+}
+function markBad(e, strict = true) {
+  const row = book.querySelector(`[data-id="${e.id}"]`); if (!row) return;
+  const bad = !!e.t.trim() && !readDate(e.t) && strict;
+  row.querySelector("input").classList.toggle("bad", bad);
+  row.querySelector(".err").hidden = !bad;
+}
+const entryOf = el => entries.find(e => e.id === +el.closest(".bk")?.dataset.id);
+
+/* Commits a line: tidy the text, sort, keep focus on `nextFocus` (an entry id). */
+function commit(e, nextFocus) {
+  const d = readDate(e.t);
+  if (d) e.t = fr(parse(d));
+  sortEntries(); save(); renderBook(nextFocus); renderResults();
+}
+
+book.addEventListener("input", ev => {
+  const inp = ev.target; if (inp.tagName !== "INPUT") return;
+  const e = entryOf(inp);
+  let v = inp.value;
+  /* Adds the slashes while digits are typed, unless the user is placing them differently. */
+  if (/^insert/.test(ev.inputType || "") && /^[\d\/]*$/.test(v) && [...v].every((c, i) => c !== "/" || i === 2 || i === 5)) {
+    const dg = v.replace(/\D/g, "").slice(0, 8);
+    v = dg.length > 4 ? `${dg.slice(0, 2)}/${dg.slice(2, 4)}/${dg.slice(4)}` : dg.length > 2 ? `${dg.slice(0, 2)}/${dg.slice(2)}` : dg;
+    if (v !== inp.value) inp.value = v;
+  }
+  e.t = inp.value;
+  markBad(e, false);
+  if (e === entries.at(-1) && e.t.trim()) {          // typing in the blank line: open the next one
+    entries.push(line());
+    renderBookKeepCaret(inp);
+  }
+  save(); renderResults();
+});
+function renderBookKeepCaret(inp) {
+  const id = entryOf(inp).id, pos = inp.selectionStart;
+  renderBook(id);
+  const ni = document.getElementById("date-" + id); ni.setSelectionRange(pos, pos);
+}
+book.addEventListener("keydown", ev => {
+  if (ev.key !== "Enter" || ev.target.tagName !== "INPUT") return;
+  ev.preventDefault();
+  const e = entryOf(ev.target);
+  if (e.t.trim() && !readDate(e.t)) { markBad(e); return; }
+  const blank = () => entries.find(x => !x.t.trim());
+  commit(e, null);
+  const target = blank(); if (target) document.getElementById("date-" + target.id)?.focus();
+});
+book.addEventListener("focusout", ev => {
+  if (ev.target.tagName !== "INPUT") return;
+  const e = entryOf(ev.target); if (!e) return;
+  const d = readDate(e.t);
+  if (d && e.t !== fr(parse(d))) { e.t = fr(parse(d)); ev.target.value = e.t; save(); }
+  markBad(e);
+  /* Reorder only once the carnet is left, so a click on a Grippe/Rhino button is not lost. */
+  setTimeout(() => { if (!book.contains(document.activeElement)) { sortEntries(); save(); renderBook(); renderResults(); } }, 0);
+});
+book.addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  const e = entryOf(b);
+  if (b.dataset.flag) { e[b.dataset.flag] = !e[b.dataset.flag]; b.setAttribute("aria-pressed", e[b.dataset.flag]); save(); renderResults(); }
+  else if (b.classList.contains("del")) { entries = entries.filter(x => x !== e); save(); renderBook(); renderResults(); }
+});
+
+function renderResults() { renderCard("grippe", "g"); renderCard("rhino", "r"); }
+function renderCard(key, flag) {
+  const dates = [...new Set(entries.filter(e => e[flag]).map(e => readDate(e.t)).filter(Boolean))].sort();
+  const dup = entries.filter(e => e[flag]).map(e => readDate(e.t)).filter(Boolean).length - dates.length;
+  const ev = evaluate(key, dates, TODAY);
+  const card = document.getElementById("card-" + key);
+  const esc = t => String(t).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const proto = ev.protocol ? `Protocole : ${ev.protocol.name}${ev.restartDate ? `, repris le ${ev.restartDate}` : ""}` : "Aucune injection cochée";
+  let html = `<div class="head"><div><h2>${DISEASES[key].name}</h2><p class="proto">${esc(proto)}</p></div><span class="pill s-${ev.status[0]}">${esc(ev.status[1])}</span></div>`;
+  if (!dates.length) html += `<p class="empty">Les dates cochées « ${key === "grippe" ? "Grippe" : "Rhino"} » dans le carnet apparaîtront ici.</p>`;
+  else html += `<div class="rows">${ev.rows.map((r, i) => `<div class="row${r.struck ? " struck" : ""}${r.state === "re" ? " restart" : ""}">
+      <span class="lb">${esc(r.label)}</span><span class="dv">${fr(parse(dates[i]))}</span>
+      ${r.verdict ? `<div class="res ${r.state}"><b>${esc(r.verdict)}</b>${r.text ? " : " + esc(r.text) : ""}</div>` : ""}</div>`).join("")}</div>`;
+  if (dup > 0) html += `<p class="next s-warn">Une même date est saisie deux fois : elle n'est comptée qu'une fois.</p>`;
+  const n = ev.next;
   if (n) {
     const when = n.rule.kind === "year" ? `au plus tard le ${fr(n.max)}` : `du ${fr(n.min)} au ${fr(n.max)}`;
-    next.className = "next s-" + (n.overdue ? "ko" : n.left <= 30 ? "warn" : "none");
-    next.textContent = n.overdue ? `${n.label} : échéance dépassée de ${n.overdue} j (limite ${fr(n.max)}). La prochaine injection comptera comme première injection d'une reprise.`
-      : `${n.label} : ${when}`;
+    const txt = n.overdue ? `${n.label} : échéance dépassée de ${n.overdue} j (limite ${fr(n.max)}). La prochaine injection comptera comme première injection d'une reprise.` : `${n.label} : ${when}`;
+    html += `<p class="next s-${n.overdue ? "ko" : n.left <= 30 ? "warn" : "none"}">${esc(txt)}</p>`;
   }
-  const wait = document.getElementById(`${key}-wait`), w = ev.wait;
-  wait.hidden = !w;
-  if (w) wait.textContent = `Dernière injection le ${fr(w.last)} : moins de 7 jours. Cheval en règle à partir du ${fr(w.from)}${w.left > 0 ? ` (dans ${w.left} j)` : ""}.`;
+  const w = ev.wait;
+  if (w) html += `<p class="next s-warn">${esc(`Dernière injection le ${fr(w.last)} : moins de 7 jours. Cheval en règle à partir du ${fr(w.from)}${w.left > 0 ? ` (dans ${w.left} j)` : ""}.`)}</p>`;
+  card.innerHTML = html;
 }
 
-document.querySelector(".pages").addEventListener("input", e => {
-  const t = e.target; if (!t.dataset.key) return;
-  state[t.dataset.key][+t.dataset.i] = t.value;
-  touched(); update(t.dataset.key);
-});
-document.querySelector(".pages").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.add) {
-    const k = b.dataset.add; state[k].push(""); touched(); build(k);
-    document.getElementById(`${k}-d${state[k].length - 1}`).focus();
-  } else if (b.dataset.del) {
-    const k = b.dataset.key; state[k].splice(+b.dataset.del, 1); touched(); build(k);
-  }
-});
 const clearBtn = document.getElementById("clear");
 let armed = false;
 clearBtn.addEventListener("click", () => {
-  if (!armed && (state.grippe.some(Boolean) || state.rhino.some(Boolean))) {
-    armed = true; clearBtn.textContent = "Confirmer l'effacement"; return;
-  }
+  if (!armed && entries.some(e => e.t.trim())) { armed = true; clearBtn.textContent = "Confirmer l'effacement"; return; }
   armed = false; clearBtn.textContent = "Effacer les dates";
-  state = empty();
-  save(); build("grippe"); build("rhino");
+  entries = []; save(); renderBook(); renderResults();
+  document.querySelector("#book input")?.focus();
 });
 clearBtn.addEventListener("blur", () => { armed = false; clearBtn.textContent = "Effacer les dates"; });
 
-build("grippe"); build("rhino");
+sortEntries(); renderBook(); renderResults();
 </script>
 </body>
 </html>

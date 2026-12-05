@@ -4,6 +4,7 @@ Petite application web qui vérifie si les vaccinations **grippe** et **rhinopne
 
 ## Fonctionnement
 
+- Saisie en une seule liste : chaque date du carnet porte deux boutons Grippe et Rhino, cochés par défaut, puisque les deux vaccins sont souvent faits le même jour. Une date se tape au clavier (`100124` pour le 10/01/2024) et la touche Entrée passe à la ligne suivante.
 - Le protocole applicable dépend de la date de primo-vaccination, c'est-à-dire de la date de la 2e injection.
 - Chaque intervalle est contrôlé : conforme, trop tôt ou trop tard (avec le nombre de jours d'écart).
 - En cas d'écart, l'application cherche une **reprise du protocole** : la première injection à partir de laquelle toute la suite est conforme compte comme nouvelle première injection, et les injections précédentes sont barrées.
